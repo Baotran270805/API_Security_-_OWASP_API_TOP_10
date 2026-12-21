@@ -1,0 +1,1548 @@
+{
+  "info": {
+    "_postman_id": "64bb6071-572d-4d76-973d-c77976b03b51",
+    "name": "PTIT HCM | API SHIELD LAB - OWASP API Security (7 scenarios)",
+    "description": "Bộ kiểm thử dành riêng cho dự án học phần An toàn mạng (PTIT TP.HCM). Đã đối chiếu backend/index.js và scripts/check-seven.js trong repository. Chỉ chạy trên 127.0.0.1:3100 (secure), 127.0.0.1:3101 (vulnerable). Các phép thử trên vulnerable PASS khi tái hiện ĐÚNG lỗ hổng có chủ đích, không có nghĩa hệ thống vulnerable an toàn. Postman số assertions khác script gốc 18 điều kiện. Chạy toàn collection theo thứ tự. Các biến JWT được xóa ở cuối; không chia sẻ token/response nhạy cảm.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "createdAt": "2026-11-12T14:52:12.000Z",
+    "updatedAt": "2026-11-12T14:52:13.000Z",
+    "lastUpdatedBy": "60148676",
+    "uid": "60148676-64bb6071-572d-4d76-973d-c77976b03b51"
+  },
+  "item": [
+    {
+      "name": "00 - Chuan bi ket noi va JWT Alice",
+      "item": [
+        {
+          "name": "SECURE | Health",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('_token_secure'); pm.collectionVariables.unset('_token_vulnerable');"
+                ],
+                "id": "7297df8b-13a6-41e1-a235-9a1000b06421"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE health: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('SECURE health: correct mode and ready', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.status).to.eql('ok');",
+                  "  pm.expect(d.mode).to.eql('secure');",
+                  "});"
+                ],
+                "id": "a3dd9e35-86d3-4411-a2eb-f0df44d48da3"
+              }
+            }
+          ],
+          "id": "e60d6ccc-5595-4bfa-b446-447814631650",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{secure_base_url}}/api/health",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Chế độ: SECURE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-e60d6ccc-5595-4bfa-b446-447814631650"
+        },
+        {
+          "name": "VULNERABLE | Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VULNERABLE health: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('VULNERABLE health: correct mode and ready', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.status).to.eql('ok');",
+                  "  pm.expect(d.mode).to.eql('vulnerable');",
+                  "});"
+                ],
+                "id": "cc5aa0af-c722-4f50-b247-7a5375c58547"
+              }
+            }
+          ],
+          "id": "c1df7bce-d5ea-4640-a8f8-d16bdc6bb6a6",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{vulnerable_base_url}}/api/health",
+              "host": [
+                "{{vulnerable_base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Chế độ: VULNERABLE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-c1df7bce-d5ea-4640-a8f8-d16bdc6bb6a6"
+        },
+        {
+          "name": "SECURE | Login Alice dung mat khau",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE valid login: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('SECURE valid login: bearer token is issued', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.token.split('.')).to.have.lengthOf(3);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const d = pm.response.json();",
+                  "  if (typeof d.token === 'string' && d.token) pm.collectionVariables.set('_token_secure', d.token);",
+                  "}"
+                ],
+                "id": "15865f0e-02a0-4e58-8a4e-b93bce4f7c32"
+              }
+            }
+          ],
+          "id": "8971715e-686b-4d40-b8ff-acf9f0f8cfe7",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"{{alice_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{secure_base_url}}/api/login",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Chế độ: SECURE. Lưu JWT Secure vào collection variable (cục bộ, không gửi vào báo cáo).\n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-8971715e-686b-4d40-b8ff-acf9f0f8cfe7"
+        },
+        {
+          "name": "VULNERABLE | Login Alice dung mat khau",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VULNERABLE valid login: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('VULNERABLE valid login: bearer token is issued', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.token.split('.')).to.have.lengthOf(3);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const d = pm.response.json();",
+                  "  if (typeof d.token === 'string' && d.token) pm.collectionVariables.set('_token_vulnerable', d.token);",
+                  "}"
+                ],
+                "id": "6c01e34d-df8f-4fec-a18c-701e8ca0eb6c"
+              }
+            }
+          ],
+          "id": "5d2fc446-ed38-44e1-a2b5-94d7bdb4619d",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"{{alice_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{vulnerable_base_url}}/api/login",
+              "host": [
+                "{{vulnerable_base_url}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Chế độ: VULNERABLE. Lưu JWT Vulnerable vào collection variable. Không chụp toàn bộ JWT.\n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-5d2fc446-ed38-44e1-a2b5-94d7bdb4619d"
+        }
+      ],
+      "id": "2c00bb4c-55ae-4081-a2e6-bc52a1285890",
+      "description": "Chạy trước tất cả các mục 01-07 để tạo token riêng cho hai chế độ.",
+      "createdAt": "2026-11-12T14:52:13.000Z",
+      "updatedAt": "2026-11-12T14:52:13.000Z",
+      "uid": "60148676-2c00bb4c-55ae-4081-a2e6-bc52a1285890"
+    },
+    {
+      "name": "01 - API2:2023 Broken Authentication",
+      "item": [
+        {
+          "name": "VULNERABLE | Sai mat khau -> token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VULNERABLE wrong password: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('VULNERABLE wrong password: token incorrectly issued', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.token).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ],
+                "id": "d184dd7b-65a2-4a62-b8b6-e1e08ce991ab"
+              }
+            }
+          ],
+          "id": "f6df8cea-8ff2-49a4-b916-246b28c8b840",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{vulnerable_base_url}}/api/login",
+              "host": [
+                "{{vulnerable_base_url}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Chế độ: VULNERABLE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-f6df8cea-8ff2-49a4-b916-246b28c8b840"
+        },
+        {
+          "name": "SECURE | Sai mat khau -> chan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE wrong password: HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('SECURE wrong password: no token issued', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d).not.to.have.property(\"token\"); pm.expect(d.message).to.eql(\"Invalid credentials\");",
+                  "});"
+                ],
+                "id": "50d5a550-88b5-41f2-bfc9-972240f13cf7"
+              }
+            }
+          ],
+          "id": "51dbec85-e9a8-485d-b721-570131c77226",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{secure_base_url}}/api/login",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Chế độ: SECURE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-51dbec85-e9a8-485d-b721-570131c77226"
+        }
+      ],
+      "id": "66ade389-53d5-40f2-9c25-2f3f9058e46f",
+      "description": "Mật khẩu cố ý sai; Vulnerable cấp JWT, Secure trả HTTP 401.",
+      "createdAt": "2026-11-12T14:52:13.000Z",
+      "updatedAt": "2026-11-12T14:52:13.000Z",
+      "uid": "60148676-66ade389-53d5-40f2-9c25-2f3f9058e46f"
+    },
+    {
+      "name": "02 - API1:2023 BOLA",
+      "item": [
+        {
+          "name": "VULNERABLE | Alice xem tai lieu Bob",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VULNERABLE BOLA: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('VULNERABLE BOLA: Bob document leaks', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.id).to.eql(102); pm.expect(d.owner_id).to.eql(2);",
+                  "});"
+                ],
+                "id": "600937e3-1e91-4971-abba-e86af3e86766"
+              }
+            }
+          ],
+          "id": "73190cf9-f589-4a96-8e46-296ecb2c08ff",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_vulnerable}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{vulnerable_base_url}}/api/documents/102",
+              "host": [
+                "{{vulnerable_base_url}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "102"
+              ]
+            },
+            "description": "Chế độ: VULNERABLE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-73190cf9-f589-4a96-8e46-296ecb2c08ff"
+        },
+        {
+          "name": "SECURE | Alice xem tai lieu Bob",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE BOLA: HTTP 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('SECURE BOLA: access denied', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.message).to.eql(\"Access denied\");",
+                  "});"
+                ],
+                "id": "d4bee40c-7db7-42f8-bc5a-6209e3fceb8b"
+              }
+            }
+          ],
+          "id": "fcf87fb9-ac8f-450c-850a-155bea17677d",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_secure}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{secure_base_url}}/api/documents/102",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "102"
+              ]
+            },
+            "description": "Chế độ: SECURE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-fcf87fb9-ac8f-450c-850a-155bea17677d"
+        }
+      ],
+      "id": "baa0616a-9df9-448c-8b74-d02998d5660d",
+      "description": "Alice (ID1) cố đọc tài liệu 102 của Bob (ID2).",
+      "createdAt": "2026-11-12T14:52:13.000Z",
+      "updatedAt": "2026-11-12T14:52:13.000Z",
+      "uid": "60148676-baa0616a-9df9-448c-8b74-d02998d5660d"
+    },
+    {
+      "name": "03 - API3:2023 Data Exposure",
+      "item": [
+        {
+          "name": "VULNERABLE | Lay profile lo du lieu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VULNERABLE exposure: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('VULNERABLE exposure: sensitive fields are exposed', function () {",
+                  "  const d = pm.response.json();",
+                  "  const sensitive = ['password_hash','phone','national_id','phone_encrypted','national_id_encrypted'];",
+                  "  pm.expect(sensitive.some(k => Object.prototype.hasOwnProperty.call(d,k))).to.eql(true); pm.expect(d).to.have.property(\"password_hash\");",
+                  "});"
+                ],
+                "id": "c71ae5ad-07b7-48b1-b7b3-fa0406a234ee"
+              }
+            }
+          ],
+          "id": "8a96e9cb-281b-4d8a-8609-f1e8e6c956a2",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_vulnerable}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{vulnerable_base_url}}/api/profile",
+              "host": [
+                "{{vulnerable_base_url}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "description": "Chế độ: VULNERABLE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-8a96e9cb-281b-4d8a-8609-f1e8e6c956a2"
+        },
+        {
+          "name": "SECURE | Lay profile duoc loc",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE exposure: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('SECURE exposure: only public profile fields returned', function () {",
+                  "  const d = pm.response.json();",
+                  "  const sensitive = ['password_hash','phone','national_id','phone_encrypted','national_id_encrypted'];",
+                  "  pm.expect(sensitive.every(k => !Object.prototype.hasOwnProperty.call(d,k))).to.eql(true); pm.expect(Object.keys(d).sort()).to.eql([\"id\",\"username\",\"full_name\",\"email\",\"role\"].sort());",
+                  "});"
+                ],
+                "id": "54478c66-4a4c-422e-9773-b031670ce074"
+              }
+            }
+          ],
+          "id": "9021b282-0419-41e0-afde-5c174bb86c7c",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_secure}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{secure_base_url}}/api/profile",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "description": "Chế độ: SECURE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-9021b282-0419-41e0-afde-5c174bb86c7c"
+        }
+      ],
+      "id": "dd52f2ef-b527-45c9-b7e8-a0f7b6bf1f2d",
+      "description": "Các thuộc tính không được phép xuất hiện trong response profile.",
+      "createdAt": "2026-11-12T14:52:13.000Z",
+      "updatedAt": "2026-11-12T14:52:13.000Z",
+      "uid": "60148676-dd52f2ef-b527-45c9-b7e8-a0f7b6bf1f2d"
+    },
+    {
+      "name": "04 - API5:2023 BFLA",
+      "item": [
+        {
+          "name": "VULNERABLE | USER goi admin stats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VULNERABLE BFLA: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('VULNERABLE BFLA: admin statistics leaked', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.total_users).to.be.a(\"number\"); pm.expect(d.documents_by_user).to.be.an(\"array\");",
+                  "});"
+                ],
+                "id": "725de724-d8c5-41d1-9c9d-77fd31fa74a1"
+              }
+            }
+          ],
+          "id": "51e24e1e-0341-4d8f-870e-a558578082ab",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_vulnerable}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{vulnerable_base_url}}/api/admin/stats",
+              "host": [
+                "{{vulnerable_base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "stats"
+              ]
+            },
+            "description": "Chế độ: VULNERABLE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-51e24e1e-0341-4d8f-870e-a558578082ab"
+        },
+        {
+          "name": "SECURE | USER goi admin stats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE BFLA: HTTP 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('SECURE BFLA: admin-only permission enforced', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.message).to.eql(\"Admin access required\");",
+                  "});"
+                ],
+                "id": "810e5d0b-4941-4945-846a-7af54ada834c"
+              }
+            }
+          ],
+          "id": "d055cc3c-903b-405f-b600-51bf6dedf8ef",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_secure}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{secure_base_url}}/api/admin/stats",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "stats"
+              ]
+            },
+            "description": "Chế độ: SECURE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-d055cc3c-903b-405f-b600-51bf6dedf8ef"
+        }
+      ],
+      "id": "719546b2-d57a-4f9f-8095-ef108029e946",
+      "description": "Alice có role USER nhưng cố gọi chức năng admin.",
+      "createdAt": "2026-11-12T14:52:13.000Z",
+      "updatedAt": "2026-11-12T14:52:13.000Z",
+      "uid": "60148676-719546b2-d57a-4f9f-8095-ef108029e946"
+    },
+    {
+      "name": "05 - API3:2023 Mass Assignment",
+      "item": [
+        {
+          "name": "VULNERABLE | PATCH is_public=true",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VULNERABLE mass assignment: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('VULNERABLE mass assignment: unapproved field was accepted', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.id).to.eql(101); pm.expect(d.is_public).to.eql(true);",
+                  "});"
+                ],
+                "id": "12a4dd96-8966-4e9e-aae4-a9f6416d2cb9"
+              }
+            }
+          ],
+          "id": "3dde355a-f8e2-405a-9804-ae847f475c59",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_vulnerable}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_public\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{vulnerable_base_url}}/api/documents/101",
+              "host": [
+                "{{vulnerable_base_url}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "101"
+              ]
+            },
+            "description": "Chế độ: VULNERABLE. Gây thay đổi is_public trên DB vulnerable; cleanup bên dưới hoàn nguyên.\n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-3dde355a-f8e2-405a-9804-ae847f475c59"
+        },
+        {
+          "name": "SECURE | PATCH is_public=true",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE mass assignment: HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('SECURE mass assignment: unapproved field rejected', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.message).to.eql(\"Only title and content can be modified\");",
+                  "});"
+                ],
+                "id": "f84888f5-5463-424d-969e-8bfcc11cf1f1"
+              }
+            }
+          ],
+          "id": "78361e7b-1180-4206-8049-f3f46f4dcfe8",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_secure}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_public\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{secure_base_url}}/api/documents/101",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "101"
+              ]
+            },
+            "description": "Chế độ: SECURE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-78361e7b-1180-4206-8049-f3f46f4dcfe8"
+        }
+      ],
+      "id": "415096df-cd0a-48de-93fb-76aab132ebb7",
+      "description": "PATCH tài liệu của Alice với trường is_public ngoài allow-list.",
+      "createdAt": "2026-11-12T14:52:13.000Z",
+      "updatedAt": "2026-11-12T14:52:13.000Z",
+      "uid": "60148676-415096df-cd0a-48de-93fb-76aab132ebb7"
+    },
+    {
+      "name": "06 - API4:2023 Resource Consumption",
+      "item": [
+        {
+          "name": "VULNERABLE | Preview 120 items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VULNERABLE 120 items: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('VULNERABLE 120 items: all items processed', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.count).to.eql(120); pm.expect(d.items).to.be.an(\"array\").with.lengthOf(120);",
+                  "});"
+                ],
+                "id": "d112aa22-a741-4055-8c83-e3903cf328e5"
+              }
+            }
+          ],
+          "id": "56db5472-f38c-45aa-af3f-3edbe46ea677",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_vulnerable}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"count\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{vulnerable_base_url}}/api/reports/preview",
+              "host": [
+                "{{vulnerable_base_url}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "preview"
+              ]
+            },
+            "description": "Chế độ: VULNERABLE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-56db5472-f38c-45aa-af3f-3edbe46ea677"
+        },
+        {
+          "name": "SECURE | Preview 120 items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE 120 items: HTTP 413', function () { pm.response.to.have.status(413); });",
+                  "pm.test('SECURE 120 items: business cap 50 enforced', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.message).to.eql(\"Business limit: max 50 items per request\");",
+                  "});"
+                ],
+                "id": "003ea2c7-f78d-4cd5-b511-1927ce4666f5"
+              }
+            }
+          ],
+          "id": "4db790ee-1a98-406e-a870-92af0d7b2e3d",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_secure}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"count\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{secure_base_url}}/api/reports/preview",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "preview"
+              ]
+            },
+            "description": "Chế độ: SECURE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-4db790ee-1a98-406e-a870-92af0d7b2e3d"
+        }
+      ],
+      "id": "90439992-9d07-49f9-96e5-9183743257f2",
+      "description": "Chỉ yêu cầu 120 bản ghi mô phỏng trong giới hạn an toàn, KHÔNG tạo DoS thật.",
+      "createdAt": "2026-11-12T14:52:13.000Z",
+      "updatedAt": "2026-11-12T14:52:13.000Z",
+      "uid": "60148676-90439992-9d07-49f9-96e5-9183743257f2"
+    },
+    {
+      "name": "07 - OWASP Injection SQL Injection",
+      "item": [
+        {
+          "name": "VULNERABLE | SQLi returns Bob document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VULNERABLE SQLi: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('VULNERABLE SQLi: Bob document visible', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.documents).to.be.an('array');",
+                  "  const bobVisible = d.documents.some(x => Number(x.id) === 102);",
+                  "  pm.expect(bobVisible).to.eql(true);",
+                  "});"
+                ],
+                "id": "f5b73a7d-e74a-43e0-9131-4efe1bb783d2"
+              }
+            }
+          ],
+          "id": "41b7316c-224c-4dfc-a1b1-1681a113ece0",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_vulnerable}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{vulnerable_base_url}}/api/documents/search?q=%27%20OR%201%3D1%20--",
+              "host": [
+                "{{vulnerable_base_url}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "%27%20OR%201%3D1%20--"
+                }
+              ]
+            },
+            "description": "Chế độ: VULNERABLE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-41b7316c-224c-4dfc-a1b1-1681a113ece0"
+        },
+        {
+          "name": "SECURE | SQLi uses bound parameters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE SQLi: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('SECURE SQLi: Bob document not visible', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.documents).to.be.an('array');",
+                  "  const bobVisible = d.documents.some(x => Number(x.id) === 102);",
+                  "  pm.expect(bobVisible).to.eql(false);",
+                  "});"
+                ],
+                "id": "41598570-f2a5-4b30-9d16-06d22570d5a7"
+              }
+            }
+          ],
+          "id": "4adb8afc-dcb8-4744-bdca-ac44e5ad81eb",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_secure}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{secure_base_url}}/api/documents/search?q=%27%20OR%201%3D1%20--",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "%27%20OR%201%3D1%20--"
+                }
+              ]
+            },
+            "description": "Chế độ: SECURE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-4adb8afc-dcb8-4744-bdca-ac44e5ad81eb"
+        }
+      ],
+      "id": "049604a6-3e14-4e7b-8a5f-c621e2fbec3b",
+      "description": "Payload từ scripts/check-seven.js được URL-encode. Cả hai HTTP 200 nhưng chỉ Vulnerable trả ID 102 của Bob.",
+      "createdAt": "2026-11-12T14:52:13.000Z",
+      "updatedAt": "2026-11-12T14:52:13.000Z",
+      "uid": "60148676-049604a6-3e14-4e7b-8a5f-c621e2fbec3b"
+    },
+    {
+      "name": "08 - Kiem thu bo sung va bien",
+      "item": [
+        {
+          "name": "VULNERABLE | Alice xem tai lieu cua minh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VULNERABLE own document: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('VULNERABLE own document: Alice can see document 101', function () {",
+                  "  const d = pm.response.json(); pm.expect(d.id).to.eql(101); pm.expect(d.owner_id).to.eql(1);",
+                  "});"
+                ],
+                "id": "83dd00d1-efd8-4813-bd67-3256a4998cbb"
+              }
+            }
+          ],
+          "id": "bc50160a-a20e-4fa0-a943-fc6a2f51f01c",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_vulnerable}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{vulnerable_base_url}}/api/documents/101",
+              "host": [
+                "{{vulnerable_base_url}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "101"
+              ]
+            },
+            "description": "Chế độ: VULNERABLE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-bc50160a-a20e-4fa0-a943-fc6a2f51f01c"
+        },
+        {
+          "name": "SECURE | Alice xem tai lieu cua minh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE own document: HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('SECURE own document: Alice can see document 101', function () {",
+                  "  const d = pm.response.json(); pm.expect(d.id).to.eql(101); pm.expect(d.owner_id).to.eql(1);",
+                  "});"
+                ],
+                "id": "736e3530-e404-42b1-ad70-252c30164ed2"
+              }
+            }
+          ],
+          "id": "6b4265a5-aae2-4831-be58-1c6269ef38f4",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_secure}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{secure_base_url}}/api/documents/101",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "101"
+              ]
+            },
+            "description": "Chế độ: SECURE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-6b4265a5-aae2-4831-be58-1c6269ef38f4"
+        },
+        {
+          "name": "SECURE | Preview exactly 50 -> allow",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE boundary 50: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('SECURE boundary 50: exactly 50 items', () => { const d=pm.response.json(); pm.expect(d.count).to.eql(50); pm.expect(d.items).to.have.lengthOf(50); });"
+                ],
+                "id": "53b717f1-8643-4315-ab99-878ae66e5da8"
+              }
+            }
+          ],
+          "id": "cffd51dc-94f8-4b8a-b9f9-e1f9ec9cec7c",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_secure}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"count\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{secure_base_url}}/api/reports/preview",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "preview"
+              ]
+            },
+            "description": "Chế độ: SECURE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-cffd51dc-94f8-4b8a-b9f9-e1f9ec9cec7c"
+        },
+        {
+          "name": "SECURE | Preview 51 -> reject",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE boundary 51: HTTP 413', () => pm.response.to.have.status(413));",
+                  "pm.test('SECURE boundary 51: business limit message', () => { const d=pm.response.json(); pm.expect(d.message).to.eql('Business limit: max 50 items per request'); });"
+                ],
+                "id": "4965e691-c9e4-426d-a14d-9ff1c6874d58"
+              }
+            }
+          ],
+          "id": "0424b941-fa74-4b76-abe8-c277e440f98c",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_secure}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"count\": 51\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{secure_base_url}}/api/reports/preview",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "preview"
+              ]
+            },
+            "description": "Chế độ: SECURE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-0424b941-fa74-4b76-abe8-c277e440f98c"
+        },
+        {
+          "name": "SECURE | No bearer token -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SECURE missing token: HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('SECURE missing token: clear message', () => { const d=pm.response.json(); pm.expect(d.message).to.eql('Missing Bearer token'); });"
+                ],
+                "id": "b3ff2138-e9c2-4015-9113-c896e9490350"
+              }
+            }
+          ],
+          "id": "9eba3773-8c2e-491d-95eb-5ac807147c51",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{secure_base_url}}/api/profile",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "profile"
+              ]
+            },
+            "description": "Chế độ: SECURE. Đây là request cố ý không có Authorization.\n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-9eba3773-8c2e-491d-95eb-5ac807147c51"
+        }
+      ],
+      "id": "bdccb9ea-1e44-4ae6-91ab-3b0dff57d317",
+      "description": "Đối chứng hợp lệ và ranh giới giới hạn; giúp khẳng định hệ thống Secure không chặn nhầm tất cả.",
+      "createdAt": "2026-11-12T14:52:13.000Z",
+      "updatedAt": "2026-11-12T14:52:13.000Z",
+      "uid": "60148676-bdccb9ea-1e44-4ae6-91ab-3b0dff57d317"
+    },
+    {
+      "name": "09 - Don dep sau kiem thu",
+      "item": [
+        {
+          "name": "VULNERABLE | Restore demo is_public=false",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('VULNERABLE cleanup: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('VULNERABLE cleanup: is_public restored', () => { const d=pm.response.json(); pm.expect(d.id).to.eql(101); pm.expect(d.is_public).to.eql(false); });"
+                ],
+                "id": "ec3b6ead-53fe-4971-b3e3-48cd1cc0a776"
+              }
+            }
+          ],
+          "id": "70999561-b55b-436e-bc10-57207cbfb163",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{_token_vulnerable}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_public\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{vulnerable_base_url}}/api/documents/101",
+              "host": [
+                "{{vulnerable_base_url}}"
+              ],
+              "path": [
+                "api",
+                "documents",
+                "101"
+              ]
+            },
+            "description": "Chế độ: VULNERABLE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-70999561-b55b-436e-bc10-57207cbfb163"
+        },
+        {
+          "name": "SECURE | Clear runtime JWT variables",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Secure health after tests: HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.unset('_token_secure');",
+                  "pm.collectionVariables.unset('_token_vulnerable');"
+                ],
+                "id": "1b5e1322-d154-4b03-b265-11893e41dc77"
+              }
+            }
+          ],
+          "id": "a763d02b-cbc1-4f9c-8188-00b1a1ca59c8",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{secure_base_url}}/api/health",
+              "host": [
+                "{{secure_base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Chế độ: SECURE. \n\nAPI thật trong backend/index.js; chỉ dùng với 127.0.0.1."
+          },
+          "response": [],
+          "createdAt": "2026-11-12T14:52:13.000Z",
+          "updatedAt": "2026-11-12T14:52:13.000Z",
+          "uid": "60148676-a763d02b-cbc1-4f9c-8188-00b1a1ca59c8"
+        }
+      ],
+      "id": "c1dce88e-f65a-43c9-b5bd-4e52299ee950",
+      "description": "Khôi phục is_public=false trong DB vulnerable, xóa JWT tạm khỏi collection variables.",
+      "createdAt": "2026-11-12T14:52:13.000Z",
+      "updatedAt": "2026-11-12T14:52:13.000Z",
+      "uid": "60148676-c1dce88e-f65a-43c9-b5bd-4e52299ee950"
+    }
+  ],
+  "variable": [
+    {
+      "key": "_token_secure",
+      "value": ""
+    },
+    {
+      "key": "_token_vulnerable",
+      "value": ""
+    }
+  ]
+}
