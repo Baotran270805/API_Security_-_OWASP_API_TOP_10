@@ -1,82 +1,56 @@
-# So sanh code co lo hong va da sua
+# Hướng dẫn đối chiếu 7 kịch bản bảo mật API (DocVault)
 
-Mo `backend/index.js` va tim cac comment `VULNERABILITY` cung cac nhom tu khoa `API1`, `API2`, `API3`, `API4`, `API5`, `SQL Injection`.
+Ứng dụng **DocVault** mô phỏng một cổng quản lý tài liệu doanh nghiệp bình thường trên localhost (`127.0.0.1`), vận hành song song hai chế độ:
+- **Vulnerable (`LAB_MODE=vulnerable`, cổng `3101`):** Tái hiện các lỗi lập trình bảo mật thực tế.
+- **Secure (`LAB_MODE=secure`, cổng `3100`):** Áp dụng đầy đủ các cơ chế bảo vệ phía máy chủ.
 
-Cac nhanh `if (VULNERABLE)` chinh la noi chuong trinh **co tinh** tao hanh vi thieu an toan. `VULNERABLE` chi duoc bat bang bien moi truong server `LAB_MODE=vulnerable`. Client khong duoc phap tu bat che do nay qua API.
+Tài khoản mẫu (seed trong `backend/db.js`):
+- `alice` / `Alice@123` (`USER`, sở hữu Doc `#101`, `#103`)
+- `bob` / `Bob@123` (`USER`, sở hữu Doc `#102`)
+- `admin` / `Admin@123` (`ADMIN`, sở hữu Doc `#104`)
 
-## 1. Broken Authentication (API2)
+*(Lưu ý: Trang kiểm thử nhanh `/lab` được ẩn khỏi thanh menu chính, nhưng vẫn truy cập trực tiếp được qua URL `/lab` khi cần.)*
 
-- File: `backend/index.js`, `POST /api/login`
-- Loi: tim thay username roi `jwt.sign()` ngay, **khong** kiem tra password.
-- Sau sua: `await bcrypt.compare(password, user.password_hash)`; neu sai tra 401 truoc khi tao JWT.
-- Thu: Alice + mat khau `wrong-password`. Vulnerable 200+JWT; secure 401.
+## 1. TC01 – Broken Authentication (`API2:2023`)
+- **API:** `POST /api/login` (`backend/index.js`)
+- **Lỗi thực tế (Vulnerable):** Quên từ khóa `await` trước `bcrypt.compare(password, user.password_hash)` → nhận về đối tượng `Promise` (luôn `truthy`), khiến mật khẩu sai vẫn đăng nhập được và nhận JWT.
+- **Khắc phục (Secure):** Dùng `await bcrypt.compare(...)`; sai mật khẩu trả `HTTP 401`.
 
-## 2. BOLA (API1)
+## 2. TC02 – Broken Object Level Authorization / BOLA (`API1:2023`)
+- **API:** `GET /api/documents/:id`
+- **Lỗi thực tế (Vulnerable):** Truy vấn tài liệu theo `:id` mà bỏ qua kiểm tra quyền sở hữu / công khai → Alice truy cập `/documents/102` xem được tài liệu riêng tư của Bob (`HTTP 200`).
+- **Khắc phục (Secure):** Chỉ cho phép đọc nếu `row.owner_id === req.user.id || row.is_public`; tài liệu riêng tư người khác trả `HTTP 403`.
 
-- File: `backend/index.js`, `GET /api/documents/:id`
-- Loi: doc tai lieu tu ID ma khong doi chieu `row.owner_id` voi `req.user.id`.
-- Sau sua: `if (row.owner_id !== req.user.id) return 403`.
-- Thu: Alice JWT xem `/api/documents/102` (Bob). Vulnerable 200; secure 403.
+## 3. TC03 – Excessive Data Exposure (`API3:2023`)
+- **API:** `GET /api/profile`
+- **Lỗi thực tế (Vulnerable):** Giao diện `/profile` chỉ hiển thị 5 thông tin cơ bản bình thường, nhưng backend dùng `SELECT *` và trả kèm `password_hash`, `phone_encrypted`, `national_id_encrypted`, `phone`, `national_id` → lộ toàn bộ khi soi **F12 → Network** hoặc **Postman**.
+- **Khắc phục (Secure):** Tạo DTO phản hồi chỉ gồm 5 trường `id`, `username`, `full_name`, `email`, `role`.
 
-## 3. Excessive Data Exposure (API3)
+## 4. TC04 – Broken Function Level Authorization / BFLA (`API5:2023`)
+- **API:** `GET /api/admin/stats` (và `/api/admin/documents`)
+- **Lỗi thực tế (Vulnerable):** Giao diện đã **ẩn nút Quản trị** với tài khoản `USER` (Alice/Bob), nhưng backend chỉ kiểm tra đã đăng nhập JWT mà không kiểm tra `req.user.role === "ADMIN"` → Alice tự gõ URL `http://127.0.0.1:3101/admin` vẫn xem được bảng điều khiển quản trị (`HTTP 200`).
+- **Khắc phục (Secure):** Kiểm tra `req.user.role === "ADMIN"` tại mọi route `/api/admin/*`, sai vai trò trả `HTTP 403`.
 
-- File: `backend/index.js`, `GET /api/profile`
-- Loi: `SELECT * FROM users` + response toan bo, con giai ma `phone` va `national_id`.
-- Sau sua: tao JSON allowlist chi co `id`, `username`, `full_name`, `email`, `role`.
-- Thu: so sanh danh sach thuoc tinh JSON, khong can ghi lai gia tri nhay cam vao bao cao.
+## 5. TC05 – Mass Assignment (`API3:2023`) & Tác động thực tế của `is_public`
+- **API:** `PATCH /api/documents/:id`
+- **Lỗi thực tế (Vulnerable):** Form sửa tài liệu chỉ có `title` và `content` (quyền bật `Public` thuộc về Admin trên `/admin`), nhưng backend Vulnerable nhận luôn `is_public` / `owner_id` từ JSON body. Khi Alice gửi `{"is_public": true}` lên Doc `#101` → Bob đăng nhập vào `/documents` **lập tức nhìn thấy và mở đọc được tài liệu `#101` của Alice**!
+- **Khắc phục (Secure):** Lọc allowlist `["title", "content"]`; gửi trường ngoài danh sách trả `HTTP 400`, tài liệu giữ nguyên trạng thái `Private`.
 
-## 4. Broken Function Level Authorization (API5)
+## 6. TC06 – Unrestricted Resource Consumption (`API4:2023`)
+- **API:** `POST /api/activity/export` *(giữ alias tương thích `POST /api/reports/preview`)* — gắn với trang nghiệp vụ **`Nhật ký hoạt động`** (`/activity`), giao diện chỉ cho xuất tối đa `10 / 20 / 50` dòng log gần nhất.
+- **Lỗi thực tế (Vulnerable):** Mỗi dòng nhật ký xuất ra được ký nối chuỗi SHA-256 chống giả mạo (`~1 ms/dòng`). Bản Vulnerable bỏ giới hạn nghiệp vụ `> 50` và không có Rate Limiting → kẻ tấn công sửa `limit = 4000` qua Postman/script làm chiếm dụng Event Loop Node.js ~3–4 giây, khiến `/api/health` và các người dùng khác bị **treo / timeout không phản hồi** *(vẫn giữ trần an toàn `6000` để máy tự nhả ra)*.
+- **Khắc phục (Secure):** Chặn `limit > 50` ngay bằng `HTTP 413` (< 2 ms) kết hợp **Rate Limiting** (`20 requests / 15 giây` → trả `HTTP 429 Too Many Requests`), giữ `/api/health` phản hồi tức thì (~1–5 ms).
 
-- File: `backend/index.js`, `GET /api/admin/stats`
-- Loi: bat buoc JWT nhung bo qua `role`.
-- Sau sua: `if (req.user.role !== 'ADMIN') return 403`.
-- Thu: dang nhap Alice, truy cap `/admin`: Vulnerable hien so lieu, Secure 403.
+## 7. TC07 – SQL Injection (`OWASP Injection`)
+- **API:** `GET /api/documents/search?q=...` (ô tìm kiếm bình thường trên `/documents`)
+- **Lỗi thực tế (Vulnerable):** Nối thẳng chuỗi `q` vào câu SQL `LIKE` → nhập `' OR 1=1 --` phá điều kiện `owner_id`, làm lộ tài liệu riêng tư `#102` của Bob.
+- **Khắc phục (Secure):** Dùng truy vấn tham số hóa (`placeholder ?`), trả về danh sách rỗng `[]`.
 
-## 5. Mass Assignment (API3)
+## Chạy kiểm thử tự động & Demo quá tải
+```powershell
+# 1. Kiểm thử toàn diện 24 điều kiện (cả 7 kịch bản + is_public + overload + rate limit)
+node .\scripts\check-seven.js
 
-- File: `backend/index.js`, `PATCH /api/documents/:id`
-- Loi: nhan ca `owner_id` va `is_public` tu JSON cua client, du UI khong co truong nay.
-- Sau sua: chi chap nhan `title` va `content` (allowlist); field ngoai danh sach -> 400.
-- Thu: Alice PATCH document 101 `{ "is_public": true }`. Vulnerable sua flag, secure 400.
-- Co the thu `owner_id:2` bang Postman nhung can reset du lieu sau do.
-
-## 6. Unrestricted Resource Consumption (API4) — MO PHONG AN TOAN
-
-- File: `backend/index.js`, `POST /api/reports/preview`
-- Loi nghiep vu: khong gioi han preview toi da 50 ban ghi cho request binh thuong.
-- Sau sua: neu `count > 50`, tra HTTP 413.
-- Ca hai mode deu co *gioi han ky thuat* 1200 de tranh tai nguyen tang bat kiem soat. Do do day la bai mo phong ve tai nguyen theo muc dich giang day, khong phai exploit DoS that.
-- Thu: `{ "count": 120 }`: Vulnerable 200; Secure 413.
-
-## 7. SQL Injection
-
-- File: `backend/index.js`, `GET /api/documents/search`
-- Loi: `... title LIKE '%${q}%'` ghep du lieu client vao chuoi SQL. Neu q chua nhay don/cau SQL, cau truc truy van co the bi thay doi.
-- Sau sua: `db.prepare('... owner_id = ? AND title LIKE ? ...').all(req.user.id, like)`; `q` luon la gia tri tham so.
-- Thu local bang chuoi `' OR 1=1 --` qua query `q` da URL-encode. Vulnerable co the tra ca tai lieu Bob; Secure khong tra tai lieu Bob.
-
-## Lien he OWASP
-
-OWASP API Security Top 10:2023:
-- API1: BOLA
-- API2: Broken Authentication
-- API3: Broken Object Property Level Authorization (ca Exposure va Mass Assignment)
-- API4: Unrestricted Resource Consumption
-- API5: BFLA
-- SQL Injection la mot loai Injection, khong phai mot muc rieng trong OWASP API Top 10:2023.
-
-Nguon: https://api-security.owasp.org/editions/2023/en/0x11-t10/
-
-## Bang ket qua ky vong cho tai khoan Alice
-
-| Tinh huong | Vulnerable :3101 | Secure :3100 |
-|---|---|---|
-| Sai password | 200 | 401 |
-| Doc document 102 | 200 | 403 |
-| GET profile | Lo sensitive fields | Khong lo |
-| GET admin stats | 200 | 403 |
-| PATCH is_public | 200 | 400 |
-| POST preview count120 | 200 | 413 |
-| Search payload injection | Co document Bob | Khong co document Bob |
-
-Doi chieu them `scripts/check-seven.js`, mo Postman/Burp/ZAP de xem request/response va xuat bang chung.
+# 2. Demo trực quan máy chủ Vulnerable bị treo/timeout vs Secure vẫn phản hồi mượt mà
+node .\scripts\demo-overload.js
+```

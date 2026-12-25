@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-11-10T03:38:19.281Z",
+  "generated_at": "2026-12-25T11:21:07.908Z",
   "summary": {
-    "passed": 18,
-    "total": 18
+    "passed": 24,
+    "total": 24
   },
   "results": [
     {
       "name": "vulnerable health",
       "passed": true,
-      "message": "HTTP 200"
+      "message": "HTTP 200 (32ms)"
     },
     {
-      "name": "vulnerable broken authentication",
+      "name": "vulnerable TC01 broken authentication",
       "passed": true,
       "message": "HTTP 200, token issued: true"
     },
@@ -21,42 +21,57 @@
       "message": "HTTP 200"
     },
     {
-      "name": "vulnerable BOLA",
+      "name": "vulnerable TC02 BOLA",
       "passed": true,
       "message": "HTTP 200"
     },
     {
-      "name": "vulnerable excessive data exposure",
+      "name": "vulnerable TC03 excessive data exposure",
       "passed": true,
       "message": "Sensitive fields present: true"
     },
     {
-      "name": "vulnerable BFLA",
+      "name": "vulnerable TC04 BFLA",
       "passed": true,
       "message": "HTTP 200"
     },
     {
-      "name": "vulnerable mass assignment",
+      "name": "vulnerable TC05 mass assignment",
       "passed": true,
-      "message": "HTTP 200"
+      "message": "HTTP 200, is_public: true"
     },
     {
-      "name": "vulnerable resource consumption",
+      "name": "vulnerable TC05 public visibility impact (Bob sees Doc 101)",
       "passed": true,
-      "message": "HTTP 200"
+      "message": "Bob list contains #101: true, GET /101 -> HTTP 200"
     },
     {
-      "name": "vulnerable SQL injection",
+      "name": "vulnerable TC06 audit log export (limit=120)",
       "passed": true,
-      "message": "HTTP 200, Bob's document visible: true"
+      "message": "HTTP 200 (93ms)"
+    },
+    {
+      "name": "vulnerable TC06 availability under overload (limit=3500)",
+      "passed": true,
+      "message": "heavy=HTTP 200 (2722ms), concurrent /health=TIMEOUT (>1200ms)"
+    },
+    {
+      "name": "vulnerable TC06 rate limiting (24-request burst)",
+      "passed": true,
+      "message": "HTTP 429 responses: 0/24"
+    },
+    {
+      "name": "vulnerable TC07 SQL injection",
+      "passed": true,
+      "message": "HTTP 200, Bob's private Doc #102 visible: true"
     },
     {
       "name": "secure health",
       "passed": true,
-      "message": "HTTP 200"
+      "message": "HTTP 200 (6ms)"
     },
     {
-      "name": "secure broken authentication",
+      "name": "secure TC01 broken authentication",
       "passed": true,
       "message": "HTTP 401, token issued: false"
     },
@@ -66,34 +81,49 @@
       "message": "HTTP 200"
     },
     {
-      "name": "secure BOLA",
+      "name": "secure TC02 BOLA",
       "passed": true,
       "message": "HTTP 403"
     },
     {
-      "name": "secure excessive data exposure",
+      "name": "secure TC03 excessive data exposure",
       "passed": true,
       "message": "Sensitive fields present: false"
     },
     {
-      "name": "secure BFLA",
+      "name": "secure TC04 BFLA",
       "passed": true,
       "message": "HTTP 403"
     },
     {
-      "name": "secure mass assignment",
+      "name": "secure TC05 mass assignment",
       "passed": true,
-      "message": "HTTP 400"
+      "message": "HTTP 400, is_public: undefined"
     },
     {
-      "name": "secure resource consumption",
+      "name": "secure TC05 public visibility impact (Bob sees Doc 101)",
       "passed": true,
-      "message": "HTTP 413"
+      "message": "Bob list contains #101: false, GET /101 -> HTTP 403"
     },
     {
-      "name": "secure SQL injection",
+      "name": "secure TC06 audit log export (limit=120)",
       "passed": true,
-      "message": "HTTP 200, Bob's document visible: false"
+      "message": "HTTP 413 (2ms)"
+    },
+    {
+      "name": "secure TC06 availability under overload (limit=3500)",
+      "passed": true,
+      "message": "heavy=HTTP 413 (1ms), concurrent /health=HTTP 200 (1ms)"
+    },
+    {
+      "name": "secure TC06 rate limiting (24-request burst)",
+      "passed": true,
+      "message": "HTTP 429 responses: 6/24"
+    },
+    {
+      "name": "secure TC07 SQL injection",
+      "passed": true,
+      "message": "HTTP 200, Bob's private Doc #102 visible: false"
     }
   ]
 }
